@@ -10,7 +10,7 @@ A self-hosted, rule-based Resume and CV generator that creates ATS-friendly docu
 - Server-side PDF and DOCX generation
 - ATS score based on keyword coverage
 - No API key, no token cost, and no external AI calls
-- Uploaded files are deleted after parsing
+- Uploaded files are parsed in memory and never written to disk
 
 ## Prerequisites
 
@@ -49,33 +49,25 @@ npm run dev
 
 ## How The Rule-Based Generator Works
 
-The generator does not rewrite content using an LLM. Instead, it uses deterministic logic in `src/routes/generate.js`:
+No LLM is used. `src/lib/engine.js` applies deterministic rules:
 
-- Extracts keywords from the target job role, job description, and responsibilities.
-- Parses common resume sections such as summary, skills, experience, education, and certifications.
-- Scores resume lines by keyword overlap, length, and measurable details.
-- Selects the most relevant lines for the target role.
-- Builds a clean single-column document structure for ATS parsing.
-- Estimates an ATS score from keyword coverage.
+- Finds known skills (the `SKILLS` list) in the job description and in your resume.
+- Keeps your job titles, employers and dates, and never adds skills you did not write.
+- Orders skills and bullets by relevance. Resume mode keeps up to 5 bullets per job; CV mode keeps all.
+- Reports keyword coverage and lists job-description skills missing from your resume.
 
-Because this is rule-based, the output is fast and private, but it is less creative than an AI-written resume. Review the final content before applying.
+Your resume needs section headings (Summary, Skills, Experience, Education) on their own lines. Review the output before applying.
 
 ## Project Structure
 
 ```text
 ats-resume-generator/
-├── public/
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
+├── public/          index.html, style.css, app.js
 ├── src/
-│   ├── server.js
-│   ├── routes/
-│   │   ├── generate.js
-│   │   └── upload.js
+│   ├── server.js    upload and generate endpoints
 │   └── lib/
-│       ├── pdfBuilder.js
-│       └── docxBuilder.js
+│       ├── engine.js  parsing, matching, tailoring
+│       └── render.js  PDF and DOCX output
 ├── package.json
 └── README.md
 ```
