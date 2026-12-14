@@ -766,3 +766,6 @@ textarea::placeholder { color: var(--text3); }
 }
 
 .site-footer a:hover { text-decoration: underline; }
+
+/* Keep the remove button above the invisible file input */
+.upload-success { position: relative; z-index: 3; }
